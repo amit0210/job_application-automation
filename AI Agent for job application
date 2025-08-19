@@ -1,0 +1,39 @@
+import time
+from selenium import webdriver
+from openai import OpenAI
+
+client = OpenAI(api_key="YOUR_API_KEY")
+
+def find_jobs():
+    # scrape LinkedIn or Indeed (simplified placeholder)
+    jobs = [
+        {"title": "Service Delivery Manager", "company": "TCS", "desc": "Looking for ITSM expert..."}
+    ]
+    return jobs
+
+def score_job(job_desc, profile):
+    response = client.chat.completions.create(
+        model="gpt-4o-mini",
+        messages=[
+            {"role": "system", "content": "You are a job filter AI."},
+            {"role": "user", "content": f"Profile: {profile}\nJob: {job_desc}\nScore fit 0-100:"}
+        ]
+    )
+    return int(response.choices[0].message.content.strip())
+
+def apply_to_job(job):
+    driver = webdriver.Chrome()
+    driver.get("https://jobportal.com/apply")
+    # login + autofill code here
+    # upload tailored resume
+    time.sleep(5)
+    driver.quit()
+
+# ---- Main Loop ----
+profile = "IT Service Delivery, ITSM, Cloud, Automation, 15 years exp"
+jobs = find_jobs()
+
+for job in jobs:
+    score = score_job(job["desc"], profile)
+    if score > 75:
+        apply_to_job(job)
